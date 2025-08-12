@@ -12,6 +12,10 @@ const Navbar = () => {
   const [isVisible, setIsVisible] = useState(true);
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const translateY = useRef(new Animated.Value(0)).current;
+  
+  // Double tap tracking for navbar show/hide
+  const lastNavbarTapRef = useRef<number>(0);
+  const doubleTapDelay = 300; // milliseconds
 
   const tabs = [
     {
@@ -43,10 +47,29 @@ const Navbar = () => {
   const animatedValues = useRef(tabs.map(() => new Animated.Value(0))).current;
   const pulseAnimations = useRef(tabs.map(() => new Animated.Value(1))).current;
   const iconScaleAnims = useRef(tabs.map(() => new Animated.Value(1))).current;
+  
+  // Animation for floating trigger button
+  const floatingTriggerScale = useRef(new Animated.Value(1)).current;
+  const floatingTriggerOpacity = useRef(new Animated.Value(0)).current;
 
   // Auto-hide functionality
   const showNavbar = () => {
     setIsVisible(true);
+    
+    // Hide floating trigger button with animation
+    Animated.parallel([
+      Animated.timing(floatingTriggerOpacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(floatingTriggerScale, {
+        toValue: 0.8,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    
     Animated.spring(translateY, {
       toValue: 0,
       useNativeDriver: true,
@@ -67,17 +90,64 @@ const Navbar = () => {
 
   const hideNavbar = () => {
     setIsVisible(false);
-    Animated.spring(translateY, {
-      toValue: 150,
-      useNativeDriver: true,
-      tension: 100,
-      friction: 8,
-    }).start();
+    
+    // Run navbar hide and floating trigger show animations in parallel
+    Animated.parallel([
+      Animated.spring(translateY, {
+        toValue: 150,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }),
+      Animated.sequence([
+        Animated.timing(floatingTriggerOpacity, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        Animated.spring(floatingTriggerScale, {
+          toValue: 1.05,
+          useNativeDriver: true,
+          tension: 100,
+          friction: 8,
+        }),
+      ]),
+    ]).start(() => {
+      Animated.spring(floatingTriggerScale, {
+        toValue: 1,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }).start();
+    });
   };
 
   // Start auto-hide timer on mount
   useEffect(() => {
     showNavbar();
+    
+    // Animate floating trigger button entrance
+    Animated.sequence([
+      Animated.timing(floatingTriggerOpacity, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.spring(floatingTriggerScale, {
+        toValue: 1.05,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }),
+    ]).start(() => {
+      Animated.spring(floatingTriggerScale, {
+        toValue: 1,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }).start();
+    });
+    
     return () => {
       if (hideTimeoutRef.current) {
         clearTimeout(hideTimeoutRef.current);
@@ -165,28 +235,115 @@ const Navbar = () => {
   };
 
   const handleTouchAreaPress = () => {
-    showNavbar();
+    const now = Date.now();
+    const lastTap = lastNavbarTapRef.current;
+    
+    // Check if this is a double tap
+    if (now - lastTap < doubleTapDelay) {
+      // Double tap detected - show navbar
+      showNavbar();
+      lastNavbarTapRef.current = 0; // Reset after successful double tap
+    } else {
+      // First tap - just store timestamp
+      lastNavbarTapRef.current = now;
+    }
   };
 
   const handleSwipeAreaPress = () => {
-    if (isVisible) {
-      hideNavbar();
+    const now = Date.now();
+    const lastTap = lastNavbarTapRef.current;
+    
+    // Check if this is a double tap
+    if (now - lastTap < doubleTapDelay) {
+      // Double tap detected - toggle navbar visibility
+      if (isVisible) {
+        hideNavbar();
+      } else {
+        showNavbar();
+      }
+      lastNavbarTapRef.current = 0; // Reset after successful double tap
     } else {
-      showNavbar();
+      // First tap - just store timestamp
+      lastNavbarTapRef.current = now;
     }
+  };
+
+  // Add a small invisible trigger area at the bottom center
+  const handleBottomTriggerPress = () => {
+    const now = Date.now();
+    const lastTap = lastNavbarTapRef.current;
+    
+    // Check if this is a double tap
+    if (now - lastTap < doubleTapDelay) {
+      // Double tap detected - toggle navbar visibility
+      if (isVisible) {
+        hideNavbar();
+      } else {
+        showNavbar();
+      }
+      lastNavbarTapRef.current = 0; // Reset after successful double tap
+    } else {
+      // First tap - just store timestamp
+      lastNavbarTapRef.current = now;
+    }
+  };
+
+  // Animated trigger press handler for floating button
+  const handleFloatingTriggerPress = () => {
+    // Animate the floating trigger button when pressed
+    Animated.sequence([
+      Animated.timing(floatingTriggerScale, {
+        toValue: 0.95,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.spring(floatingTriggerScale, {
+        toValue: 1.05,
+        useNativeDriver: true,
+        tension: 200,
+        friction: 5,
+      }),
+      Animated.spring(floatingTriggerScale, {
+        toValue: 1,
+        useNativeDriver: true,
+        tension: 100,
+        friction: 8,
+      }),
+    ]).start();
+
+    // Call the original handler
+    handleBottomTriggerPress();
   };
 
   return (
     <>
-      {/* Swipe detection area */}
-      <TouchableWithoutFeedback onPress={handleSwipeAreaPress}>
-        <View style={styles.swipeArea} />
+      {/* Small bottom trigger area - only at the very bottom center */}
+      <TouchableWithoutFeedback onPress={handleBottomTriggerPress}>
+        <View style={styles.bottomTrigger} />
       </TouchableWithoutFeedback>
       
-      {/* Touch detection area */}
-      <TouchableWithoutFeedback onPress={handleTouchAreaPress}>
-        <View style={styles.touchArea} />
-      </TouchableWithoutFeedback>
+      {/* Floating trigger button - visible when navbar is hidden */}
+      {!isVisible && (
+        <Animated.View
+                      style={[
+              styles.floatingTrigger,
+              {
+                opacity: floatingTriggerOpacity,
+                transform: [
+                  { scale: floatingTriggerScale },
+                ],
+              },
+            ]}
+        >
+          <TouchableOpacity
+            onPress={handleFloatingTriggerPress}
+            style={styles.floatingTriggerButton}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="menu" size={20} color={colors.primary[600]} />
+          </TouchableOpacity>
+        </Animated.View>
+      )}
       
       <Animated.View 
         style={[
@@ -281,21 +438,40 @@ const Navbar = () => {
 };
 
 const styles = StyleSheet.create({
-  swipeArea: {
+  bottomTrigger: {
     position: 'absolute',
     bottom: 0,
-    left: 0,
-    right: 0,
-    height: 100,
+    left: '50%',
+    width: 60,
+    height: 40,
+    marginLeft: -30, // Center the trigger
     zIndex: 1,
   },
-  touchArea: {
+  floatingTrigger: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 60,
-    zIndex: 2,
+    bottom: 20,
+    right: 20,
+    width: 50,
+    height: 50,
+    zIndex: 10,
+  },
+  floatingTriggerButton: {
+    width: 50,
+    height: 50,
+    backgroundColor: colors.white,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.black,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 215, 0, 0.2)',
   },
   container: {
     position: 'absolute',

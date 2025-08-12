@@ -35,7 +35,7 @@ export default function HomePage() {
           title: 'Prayer Before Study',
           subtitle: 'Perfect for students before classes',
           icon: 'school',
-          image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=before-study'),
         },
         {
@@ -43,7 +43,7 @@ export default function HomePage() {
           title: 'Prayer to Guardian Angel',
           subtitle: 'Seek protection and guidance',
           icon: 'shield',
-          image: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=guardian-angel'),
         },
         {
@@ -51,7 +51,7 @@ export default function HomePage() {
           title: 'Prayer to St. Joseph',
           subtitle: 'Patron of workers and families',
           icon: 'hammer',
-          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=st-joseph'),
         },
         {
@@ -72,7 +72,7 @@ export default function HomePage() {
           title: 'The Angelus',
           subtitle: 'Traditional prayer at 6am, noon, 6pm',
           icon: 'heart',
-          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=angelus'),
         },
         {
@@ -80,7 +80,7 @@ export default function HomePage() {
           title: 'Prayer to Guardian Angel',
           subtitle: 'Seek protection and guidance',
           icon: 'shield',
-          image: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=guardian-angel'),
         },
         {
@@ -88,7 +88,7 @@ export default function HomePage() {
           title: 'Act of Contrition',
           subtitle: 'Reflect on your day',
           icon: 'refresh',
-          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
+          image: 'https://unsplash.com/photos/green-tree-on-grassland-during-daytime-EPy0gBJzzZU',
           onPress: () => router.push('/prayer-detail?prayerId=act-contrition'),
         },
         {
@@ -96,7 +96,7 @@ export default function HomePage() {
           title: 'Prayer to St. Michael',
           subtitle: 'Powerful protection against evil',
           icon: 'flash',
-          image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
+          image: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=400&h=400&fit=crop&crop=center',
           onPress: () => router.push('/prayer-detail?prayerId=st-michael'),
         },
       ];
@@ -109,7 +109,7 @@ export default function HomePage() {
         title: 'The Angelus',
         subtitle: 'Traditional prayer at 6am, noon, 6pm',
         icon: 'heart',
-        image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
+        image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=400&fit=crop&crop=center',
         onPress: () => router.push('/prayer-detail?prayerId=angelus'),
       },
       {
@@ -117,7 +117,7 @@ export default function HomePage() {
         title: 'Prayer Before Study',
         subtitle: 'Perfect for students before classes',
         icon: 'school',
-        image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=400&fit=crop&crop=center',
+        image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center',
         onPress: () => router.push('/prayer-detail?prayerId=before-study'),
       },
       {
@@ -125,7 +125,7 @@ export default function HomePage() {
         title: 'Prayer to Guardian Angel',
         subtitle: 'Seek protection and guidance',
         icon: 'shield',
-        image: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=400&h=400&fit=crop&crop=center',
+        image: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=400&fit=crop&crop=center',
         onPress: () => router.push('/prayer-detail?prayerId=guardian-angel'),
       },
       {
