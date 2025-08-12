@@ -1,0 +1,363 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated, Dimensions, TouchableWithoutFeedback } from 'react-native';
+import { useRouter, usePathname } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../constants/styles';
+
+const { width, height } = Dimensions.get('window');
+
+const Navbar = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isVisible, setIsVisible] = useState(true);
+  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  const tabs = [
+    {
+      name: 'Home',
+      icon: 'home-outline' as const,
+      activeIcon: 'home' as const,
+      route: '/',
+    },
+    {
+      name: 'Prayers',
+      icon: 'book-outline' as const,
+      activeIcon: 'book' as const,
+      route: '/prayers',
+    },
+    {
+      name: 'Reminders',
+      icon: 'notifications-outline' as const,
+      activeIcon: 'notifications' as const,
+      route: '/reminders',
+    },
+    {
+      name: 'Account',
+      icon: 'person-outline' as const,
+      activeIcon: 'person' as const,
+      route: '/account',
+    },
+  ];
+
+  const animatedValues = useRef(tabs.map(() => new Animated.Value(0))).current;
+  const pulseAnimations = useRef(tabs.map(() => new Animated.Value(1))).current;
+  const iconScaleAnims = useRef(tabs.map(() => new Animated.Value(1))).current;
+
+  // Auto-hide functionality
+  const showNavbar = () => {
+    setIsVisible(true);
+    Animated.spring(translateY, {
+      toValue: 0,
+      useNativeDriver: true,
+      tension: 100,
+      friction: 8,
+    }).start();
+
+    // Clear existing timeout
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+    }
+
+    // Set new timeout to hide after 1.5 seconds
+    hideTimeoutRef.current = setTimeout(() => {
+      hideNavbar();
+    }, 1500);
+  };
+
+  const hideNavbar = () => {
+    setIsVisible(false);
+    Animated.spring(translateY, {
+      toValue: 150,
+      useNativeDriver: true,
+      tension: 100,
+      friction: 8,
+    }).start();
+  };
+
+  // Start auto-hide timer on mount
+  useEffect(() => {
+    showNavbar();
+    return () => {
+      if (hideTimeoutRef.current) {
+        clearTimeout(hideTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const isActive = (route: string) => {
+    if (route === '/') {
+      return pathname === '/';
+    }
+    return pathname.startsWith(route);
+  };
+
+  // Animate active tab on mount and route change
+  useEffect(() => {
+    const animations = tabs.map((tab, index) => {
+      const active = isActive(tab.route);
+      return Animated.spring(animatedValues[index], {
+        toValue: active ? 1 : 0,
+        useNativeDriver: false,
+        tension: 100,
+        friction: 8,
+      });
+    });
+
+    Animated.parallel(animations).start();
+
+    // Start pulse animation for active tab
+    const activeIndex = tabs.findIndex(tab => isActive(tab.route));
+    if (activeIndex !== -1) {
+      const pulseAnimation = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnimations[activeIndex], {
+            toValue: 1.05,
+            duration: 1000,
+            useNativeDriver: false,
+          }),
+          Animated.timing(pulseAnimations[activeIndex], {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: false,
+          }),
+        ])
+      );
+      pulseAnimation.start();
+    }
+  }, [pathname]);
+
+  const handleTabPress = (route: string, index: number) => {
+    // Show navbar when tab is pressed
+    showNavbar();
+
+    // New icon animation - bounce and glow effect
+    Animated.sequence([
+      Animated.parallel([
+        Animated.timing(iconScaleAnims[index], {
+          toValue: 1.3,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(animatedValues[index], {
+          toValue: 0.8,
+          duration: 150,
+          useNativeDriver: false,
+        }),
+      ]),
+      Animated.parallel([
+        Animated.spring(iconScaleAnims[index], {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: 200,
+          friction: 5,
+        }),
+        Animated.spring(animatedValues[index], {
+          toValue: 1,
+          useNativeDriver: false,
+          tension: 200,
+          friction: 5,
+        }),
+      ]),
+    ]).start();
+
+    router.push(route);
+  };
+
+  const handleTouchAreaPress = () => {
+    showNavbar();
+  };
+
+  const handleSwipeAreaPress = () => {
+    if (isVisible) {
+      hideNavbar();
+    } else {
+      showNavbar();
+    }
+  };
+
+  return (
+    <>
+      {/* Swipe detection area */}
+      <TouchableWithoutFeedback onPress={handleSwipeAreaPress}>
+        <View style={styles.swipeArea} />
+      </TouchableWithoutFeedback>
+      
+      {/* Touch detection area */}
+      <TouchableWithoutFeedback onPress={handleTouchAreaPress}>
+        <View style={styles.touchArea} />
+      </TouchableWithoutFeedback>
+      
+      <Animated.View 
+        style={[
+          styles.container,
+          {
+            transform: [{ translateY }],
+          },
+        ]}
+      >
+        <View style={styles.navbar}>
+          {tabs.map((tab, index) => {
+            const active = isActive(tab.route);
+            
+            const scale = Animated.multiply(
+              animatedValues[index].interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 1.1],
+              }),
+              pulseAnimations[index]
+            );
+
+            const translateY = animatedValues[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, -6],
+            });
+
+            const backgroundColor = animatedValues[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: ['rgba(255, 215, 0, 0)', 'rgba(255, 215, 0, 0.15)'],
+            });
+
+            const iconColor = animatedValues[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: ['#6B7280', '#FFD700'],
+            });
+
+            const textColor = animatedValues[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: ['#6B7280', '#FFD700'],
+            });
+
+            return (
+              <TouchableOpacity
+                key={tab.name}
+                style={styles.tabContainer}
+                onPress={() => handleTabPress(tab.route, index)}
+                activeOpacity={0.8}
+              >
+                <Animated.View
+                  style={[
+                    styles.tabBackground,
+                    {
+                      backgroundColor,
+                      transform: [{ scale }, { translateY }],
+                    },
+                  ]}
+                />
+                <Animated.View style={[styles.tab, { transform: [{ translateY }] }]}>
+                  <Animated.View 
+                    style={[
+                      styles.iconContainer,
+                      {
+                        transform: [{ scale: iconScaleAnims[index] }],
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={active ? tab.activeIcon : tab.icon}
+                      size={20}
+                      color={active ? '#FFD700' : '#6B7280'}
+                    />
+                  </Animated.View>
+                  <Animated.Text
+                    style={[
+                      styles.tabText,
+                      {
+                        color: textColor,
+                        fontWeight: active ? '600' : '500',
+                      },
+                    ]}
+                  >
+                    {tab.name}
+                  </Animated.Text>
+                </Animated.View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </Animated.View>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  swipeArea: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 100,
+    zIndex: 1,
+  },
+  touchArea: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 60,
+    zIndex: 2,
+  },
+  container: {
+    position: 'absolute',
+    bottom: 20,
+    left: 0,
+    right: 0,
+    paddingBottom: 18,
+    paddingTop: 12,
+    paddingHorizontal: 16,
+    zIndex: 3,
+  },
+  navbar: {
+    flexDirection: 'row',
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    paddingHorizontal: 6,
+    paddingVertical: 12,
+    shadowColor: colors.black,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 215, 0, 0.1)',
+  },
+  tabContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    paddingVertical: 8,
+    paddingHorizontal: 3,
+  },
+  tabBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 6,
+    right: 6,
+    bottom: 0,
+    borderRadius: 14,
+  },
+  tab: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  iconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  tabText: {
+    fontSize: 10,
+    fontFamily: 'Inter_500Medium',
+    textAlign: 'center',
+  },
+});
+
+export default Navbar;
